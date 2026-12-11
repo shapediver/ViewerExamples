@@ -9,6 +9,7 @@ on:
 permissions:
     contents: read
     id-token: write
+    packages: read
 
 concurrency:
     group: viewer-examples-staging-${{ github.ref }}
@@ -31,9 +32,14 @@ jobs:
               with:
                   node-version: 24.12.0
                   cache: npm
+                  # development builds of the viewer (x.y.z-dev.n) are only on GitHub Packages
+                  registry-url: https://npm.pkg.github.com
+                  scope: "@shapediver"
 
             - name: Install dependencies
               run: npm ci
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
 
             - name: Build
               run: npm run build
