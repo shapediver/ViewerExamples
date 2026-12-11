@@ -53,7 +53,10 @@ const dataTable = <HTMLTableElement>document.getElementById("attributedata")!;
   addListener(EVENTTYPE.INTERACTION.SELECT_ON, (e) => {
     const node = (<ISelectEvent>e).node;
     // how to get to the item data may vary depending on your model
-    const itemData = <SDTFItemData>node.children[0].data[0];
+    // the item node also holds the geometry data, so we look for the SDTFItemData
+    const itemData = <SDTFItemData>(
+      node.children[0].data.find((d) => d instanceof SDTFItemData)
+    );
 
     while (dataTable.firstChild) dataTable.removeChild(dataTable.firstChild);
 
