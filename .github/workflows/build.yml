@@ -36,18 +36,6 @@ jobs:
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
 
-            - name: Check package access (temporary)
-              shell: bash
-              env:
-                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
-              run: |
-                  node -e 'const l=require("./package-lock.json");for(const [k,v] of Object.entries(l.packages))if(k.includes("@shapediver/")&&v.resolved)console.log(k.split("node_modules/").pop()+" "+v.resolved)' | sort -u > pkgs.txt
-                  while read -r name url; do
-                    code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${NODE_AUTH_TOKEN}" -L "$url")
-                    echo "$code $name"
-                  done < pkgs.txt | sort | tee access.txt
-                  echo "refused: $(grep -vc '^200' access.txt)"
-
             - name: Install dependencies
               shell: bash
               env:
