@@ -4,7 +4,7 @@ Changes made to the examples when they moved to a new viewer version. Use them a
 
 ## Viewer 3.24
 
-Checked with `3.24.0-dev.297` on staging (all 162 examples loaded and compared with production).
+Checked on staging: all 162 examples with `3.24.0-dev.297`, compared with production, and the changed examples again with `3.24.0-dev.321`.
 
 ### Outputs with sdTF have no `content_array` node any more (SS-10791)
 
@@ -53,7 +53,7 @@ Changed in `examples/showcase/kitchen_interaction` (SS-10850).
 
 ### Settings version 7.2
 
-`viewport/settings` fails with "Session.applySettings: Was not able to validate config object" with `3.24.0-dev.297`. The viewer writes settings version 7.2, but the published `@shapediver/viewer.settings` (1.3.3) only knows 7.1. This is a viewer bug (SS-10882), not a change you need to make; the example works again once a fixed `@shapediver/viewer.settings` is published.
+The viewer writes settings version 7.2, which needs `@shapediver/viewer.settings` 1.4.0 or later. Builds that still used 1.3.3 (up to `3.24.0-dev.315`) failed with "Session.applySettings: Was not able to validate config object" (SS-10882). No change is needed in your code: `viewport/settings` works with `3.24.0-dev.321`.
 
 ### Other changes you may notice
 
