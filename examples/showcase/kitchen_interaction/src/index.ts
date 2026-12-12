@@ -243,7 +243,7 @@ const activateInteractions = () => {
             def.output!.name + "_" + (def.counter - 1),
           )[0]!;
           node.visible = false;
-          node.updateVersion(false, false);
+          node.updateVersion();
           viewport.updateNode(node);
 
           removeListener(activateInteractionsToken.end);
@@ -326,7 +326,7 @@ const addShelf = async (def: ShelfDefinition) => {
       } else {
         // the viewer was entered, make it visible
         newNode!.visible = true;
-        newNode.updateVersion(false, false);
+        newNode.updateVersion();
         viewport.updateNode(newNode);
       }
       removeListener(tokenMove);
@@ -367,7 +367,7 @@ const addShelf = async (def: ShelfDefinition) => {
       def.output!.name + "_" + (def.counter - 1),
     )[0]!;
     node.visible = false;
-    node.updateVersion(false, false);
+    node.updateVersion();
     viewport.updateNode(node);
 
     removeListener(tokenEnd);
@@ -423,7 +423,7 @@ const addShelf = async (def: ShelfDefinition) => {
       shelves[i].output!.name + "_0",
     )[0]!;
     node.visible = false;
-    node.updateVersion(false, false);
+    node.updateVersion();
   }
   viewport.update();
 

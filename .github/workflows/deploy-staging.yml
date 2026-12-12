@@ -9,6 +9,7 @@ on:
 permissions:
     contents: read
     id-token: write
+    packages: read
 
 concurrency:
     group: viewer-examples-staging-${{ github.ref }}
@@ -26,14 +27,30 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v4
 
-            - name: Setup Node.js
+            - name: Setup Node.js for GitHub Packages
               uses: actions/setup-node@v4
               with:
                   node-version: 24.12.0
                   cache: npm
+                  scope: "@shapediver"
+                  registry-url: https://npm.pkg.github.com
+
+            - name: Configure GitHub Packages registry
+              run: |
+                  npm config set @shapediver:registry https://npm.pkg.github.com
+                  npm config set //npm.pkg.github.com/:_authToken "${NODE_AUTH_TOKEN}"
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
 
             - name: Install dependencies
-              run: npm ci
+              shell: bash
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
+              run: |
+                  npm ci && exit 0
+                  echo "GitHub Packages install failed, falling back to npmjs.org..."
+                  npm config set --location=project @shapediver:registry https://registry.npmjs.org
+                  npm ci --replace-registry-host=always
 
             - name: Build
               run: npm run build

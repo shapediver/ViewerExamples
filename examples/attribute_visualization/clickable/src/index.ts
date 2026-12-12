@@ -34,26 +34,29 @@ const dataTable = <HTMLTableElement>document.getElementById("attributedata")!;
   });
 
   const outputNode = session.outputs["0eef99aa65322f8847e3493d73d8c0fb"].node!;
-  const contentArrayNode = outputNode.children[0];
 
   // this model has a mesh that prevents showing the facade panel, that's why we hide it
-  const envelopeNode = contentArrayNode.children.find(
-    (c) => c.name === "d2defe0a-abbd-408c-ad46-37ade13e2139"
-  )!;
+  // the sdTF data sits on the glTF nodes, so we look the nodes up by name
+  const envelopeNode = outputNode.getNodesByName(
+    "d2defe0a-abbd-408c-ad46-37ade13e2139"
+  )[0];
   envelopeNode.visible = false;
   envelopeNode.updateVersion();
   viewport.update();
 
   // how to get to this node may vary depending on your model
-  const chunkNode = contentArrayNode.children.find(
-    (c) => c.name === "ab7cd2ee-04be-49b9-b6f9-5b51adb58642"
-  )!;
+  const chunkNode = outputNode.getNodesByName(
+    "ab7cd2ee-04be-49b9-b6f9-5b51adb58642"
+  )[0];
 
   // event listener for SELECT_ON
   addListener(EVENTTYPE.INTERACTION.SELECT_ON, (e) => {
     const node = (<ISelectEvent>e).node;
     // how to get to the item data may vary depending on your model
-    const itemData = <SDTFItemData>node.children[0].data[0];
+    // the item node also holds the geometry data, so we look for the SDTFItemData
+    const itemData = <SDTFItemData>(
+      node.children[0].data.find((d) => d instanceof SDTFItemData)
+    );
 
     while (dataTable.firstChild) dataTable.removeChild(dataTable.firstChild);
 
