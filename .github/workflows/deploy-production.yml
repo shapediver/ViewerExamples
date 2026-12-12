@@ -108,7 +108,8 @@ jobs:
                   rm -rf node_modules package-lock.json
                   npm install
               env:
-                  NODE_AUTH_TOKEN: ${{ github.token }}
+                  # the viewer packages are private to shapediver/Viewer: GH_PACKAGES_TOKEN must have read:packages
+                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
 
             - name: Build
               run: npm run build
