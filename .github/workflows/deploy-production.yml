@@ -63,14 +63,20 @@ jobs:
               with:
                   token: ${{ steps.app-token.outputs.token || github.token }}
 
-            - name: Setup Node.js
+            - name: Setup Node.js for GitHub Packages
               uses: actions/setup-node@v4
               with:
                   node-version: 24.12.0
                   cache: npm
-                  # all @shapediver packages come from GitHub Packages (see .npmrc)
-                  registry-url: https://npm.pkg.github.com
                   scope: "@shapediver"
+                  registry-url: https://npm.pkg.github.com
+
+            - name: Configure GitHub Packages registry
+              run: |
+                  npm config set @shapediver:registry https://npm.pkg.github.com
+                  npm config set //npm.pkg.github.com/:_authToken "${NODE_AUTH_TOKEN}"
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
 
             - name: Update viewer dependencies
               if: steps.version.outputs.version != ''
@@ -104,12 +110,15 @@ jobs:
                   echo "Updated package.json dependencies."
 
             - name: Install dependencies
+              shell: bash
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
               run: |
                   rm -rf node_modules package-lock.json
+                  npm install && exit 0
+                  echo "GitHub Packages install failed, falling back to npmjs.org..."
+                  npm config set --location=project @shapediver:registry https://registry.npmjs.org
                   npm install
-              env:
-                  # the viewer packages are private to shapediver/Viewer: GH_PACKAGES_TOKEN must have read:packages
-                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN || github.token }}
 
             - name: Build
               run: npm run build
