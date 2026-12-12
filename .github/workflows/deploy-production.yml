@@ -76,7 +76,7 @@ jobs:
                   npm config set @shapediver:registry https://npm.pkg.github.com
                   npm config set //npm.pkg.github.com/:_authToken "${NODE_AUTH_TOKEN}"
               env:
-                  NODE_AUTH_TOKEN: ${{ github.token }}
+                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
 
             - name: Update viewer dependencies
               if: steps.version.outputs.version != ''
@@ -112,7 +112,7 @@ jobs:
             - name: Install dependencies
               shell: bash
               env:
-                  NODE_AUTH_TOKEN: ${{ github.token }}
+                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
               run: |
                   rm -rf node_modules package-lock.json
                   npm install && exit 0

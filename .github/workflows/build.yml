@@ -34,12 +34,12 @@ jobs:
                   npm config set @shapediver:registry https://npm.pkg.github.com
                   npm config set //npm.pkg.github.com/:_authToken "${NODE_AUTH_TOKEN}"
               env:
-                  NODE_AUTH_TOKEN: ${{ github.token }}
+                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
 
             - name: Check package access (temporary)
               shell: bash
               env:
-                  NODE_AUTH_TOKEN: ${{ github.token }}
+                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
               run: |
                   node -e 'const l=require("./package-lock.json");for(const [k,v] of Object.entries(l.packages))if(k.includes("@shapediver/")&&v.resolved)console.log(k.split("node_modules/").pop()+" "+v.resolved)' | sort -u > pkgs.txt
                   while read -r name url; do
@@ -51,7 +51,7 @@ jobs:
             - name: Install dependencies
               shell: bash
               env:
-                  NODE_AUTH_TOKEN: ${{ github.token }}
+                  NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
               run: |
                   npm ci && exit 0
                   echo "GitHub Packages install failed, falling back to npmjs.org..."
