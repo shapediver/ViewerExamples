@@ -51,9 +51,11 @@ node.updateVersion();
 
 Changed in `examples/showcase/kitchen_interaction` (SS-10850).
 
-### Settings version 7.2
+### Settings stay at version 7.1; new rendering options are API-only
 
-The viewer writes settings version 7.2, which needs `@shapediver/viewer.settings` 1.4.0 or later. Builds that still used 1.3.3 (up to `3.24.0-dev.315`) failed with "Session.applySettings: Was not able to validate config object" (SS-10882). No change is needed in your code: `viewport/settings` works with `3.24.0-dev.321`.
+Viewer 3.24.0 still reads and writes settings version 7.1 (`@shapediver/viewer.settings` 1.3.3). Some development builds (for example `3.24.0-dev.321`) used settings 7.2 with `@shapediver/viewer.settings` 1.4.0-rc.0; 3.24.0 reverted that (SS-10916). No change is needed in the examples: `viewport/settings` works with 3.24.0.
+
+The new rendering options of 3.24 are API-only: settings don't store them, and applying settings resets them to their 3.23 values for the sections that are applied. Set them in code after both `createSession` and `createViewport` resolved, and again after every later `applyViewportSettings` or preset change.
 
 ### Other changes you may notice
 
