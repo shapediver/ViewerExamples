@@ -78,47 +78,34 @@ jobs:
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
 
-            - name: Update viewer dependencies
-              if: steps.version.outputs.version != ''
-              shell: bash
-              env:
-                  VERSION: ${{ steps.version.outputs.version }}
-              run: |
-                  echo "Updating @shapediver/viewer packages to ${VERSION}..."
-
-                  node <<'NODE'
-                  const fs = require("fs");
-                  const packagePath = "./package.json";
-                  const version = process.env.VERSION;
-                  const pkg = JSON.parse(fs.readFileSync(packagePath, "utf8"));
-                  const deps = pkg.dependencies || {};
-                  const viewerDeps = Object.keys(deps).filter((name) => name.startsWith("@shapediver/viewer"));
-
-                  if (viewerDeps.length === 0) {
-                    console.log("No @shapediver/viewer dependencies found.");
-                  }
-
-                  for (const name of viewerDeps) {
-                    console.log(`  Setting ${name} -> ${version}`);
-                    deps[name] = version;
-                  }
-
-                  pkg.dependencies = deps;
-                  fs.writeFileSync(packagePath, `${JSON.stringify(pkg, null, 2)}\n`);
-                  NODE
-
-                  echo "Updated package.json dependencies."
-
+            # Keep package-lock.json: only the @shapediver/viewer* packages move to the new version,
+            # every other (transitive) dependency stays at its locked version.
             - name: Install dependencies
               shell: bash
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
+                  VERSION: ${{ steps.version.outputs.version }}
               run: |
-                  rm -rf node_modules package-lock.json
-                  npm install && exit 0
+                  if [[ -z "${VERSION}" ]]; then
+                    npm ci && exit 0
+                    echo "GitHub Packages install failed, falling back to npmjs.org..."
+                    npm config set --location=project @shapediver:registry https://registry.npmjs.org
+                    npm ci --replace-registry-host=always
+                    exit $?
+                  fi
+
+                  VIEWER_PKGS="$(node -e 'const d = require("./package.json").dependencies || {}; console.log(Object.keys(d).filter((n) => n.startsWith("@shapediver/viewer")).map((n) => `${n}@${process.env.VERSION}`).join(" "))')"
+                  if [[ -z "${VIEWER_PKGS}" ]]; then
+                    echo "No @shapediver/viewer dependencies found."
+                    exit 1
+                  fi
+                  echo "Updating viewer packages: ${VIEWER_PKGS}"
+
+                  npm install --save-exact ${VIEWER_PKGS} && exit 0
                   echo "GitHub Packages install failed, falling back to npmjs.org..."
+                  git checkout -- package.json package-lock.json
                   npm config set --location=project @shapediver:registry https://registry.npmjs.org
-                  npm install
+                  npm install --save-exact --replace-registry-host=always ${VIEWER_PKGS}
 
             - name: Build
               run: npm run build
@@ -141,8 +128,9 @@ jobs:
                   git config user.name "${APP_SLUG}[bot]"
                   git config user.email "${USER_ID}+${APP_SLUG}[bot]@users.noreply.github.com"
 
-                  if [[ -n "$(git status --porcelain)" ]]; then
-                    git add -A
+                  # Only the dependency bump: the npmjs.org fallback edits .npmrc, which must not be committed.
+                  if [[ -n "$(git status --porcelain -- package.json package-lock.json)" ]]; then
+                    git add package.json package-lock.json
                     git commit -m "chore(deps): bump viewer packages to ${{ steps.version.outputs.version }}"
                     git push origin HEAD:development
                     echo "Pushed version bump to development."
